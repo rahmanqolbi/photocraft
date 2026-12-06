@@ -67,7 +67,7 @@ fn the_background_copy_candidate_adds_no_history_step_and_leaves_the_background(
         (st.history.past_len(), bg, st.doc.layer(bg).unwrap().surface().unwrap().content_bounds())
     };
     tool_event(&mut app, ToolEvent::Down { x: 20.0, y: 20.0, pressure: 1.0 }, egui::Modifiers::NONE);
-    assert_eq!(super::super::background_grab(&app), Some((bg, [20.0, 20.0])), "the press carries the Background");
+    assert_eq!(super::background_grab(&app), Some((bg, [20.0, 20.0])), "the press carries the Background");
     tool_event(&mut app, ToolEvent::Move { x: 90.0, y: 70.0, pressure: 1.0 }, egui::Modifiers::NONE);
     tool_event(&mut app, ToolEvent::Up { x: 90.0, y: 70.0 }, egui::Modifiers::NONE);
     let st = app.session.active().unwrap();
