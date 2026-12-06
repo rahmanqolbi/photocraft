@@ -8,7 +8,8 @@ use crate::state::Tool;
 use crate::{PhotocraftApp, Services};
 
 /// A white document whose only layer is the locked Background, with the Move tool and Auto-Select on: a press
-/// anywhere on the canvas starts the layer marquee.
+/// on the pasteboard (outside the canvas) starts the layer marquee. A press on the Background
+/// itself is a copy candidate instead and has no readout.
 fn app() -> Box<PhotocraftApp> {
     let mut app = PhotocraftApp::new(photocraft_engine::Session::new(), Services::default());
     app.run("file.new", json!({"width": 200, "height": 150})).unwrap();
@@ -37,7 +38,7 @@ fn number(value: &str) -> f64 {
 #[test]
 fn the_layer_marquee_reads_its_width_and_height_as_it_grows() {
     let mut app = app();
-    tool_event(&mut app, ToolEvent::Down { x: 20.0, y: 20.0, pressure: 1.0 }, egui::Modifiers::NONE);
+    tool_event(&mut app, ToolEvent::Down { x: -20.0, y: -20.0, pressure: 1.0 }, egui::Modifiers::NONE);
     let first = readout(&mut app, [60.0, 50.0]);
     assert!(app.layer_box.is_some(), "the press started the layer marquee");
     let [(w_label, w), (h_label, h)] = first.as_slice() else { panic!("two rows, W and H: {first:?}") };
@@ -58,7 +59,7 @@ fn the_layer_marquee_reads_its_width_and_height_as_it_grows() {
 }
 
 #[test]
-fn the_layer_marquee_adds_no_history_step_and_leaves_the_background() {
+fn the_background_copy_candidate_adds_no_history_step_and_leaves_the_background() {
     let mut app = app();
     let (steps, bg, bounds) = {
         let st = app.session.active().unwrap();
@@ -66,7 +67,8 @@ fn the_layer_marquee_adds_no_history_step_and_leaves_the_background() {
         (st.history.past_len(), bg, st.doc.layer(bg).unwrap().surface().unwrap().content_bounds())
     };
     tool_event(&mut app, ToolEvent::Down { x: 20.0, y: 20.0, pressure: 1.0 }, egui::Modifiers::NONE);
-    assert!(!readout(&mut app, [90.0, 70.0]).is_empty());
+    assert_eq!(super::super::background_grab(&app), Some((bg, [20.0, 20.0])), "the press carries the Background");
+    tool_event(&mut app, ToolEvent::Move { x: 90.0, y: 70.0, pressure: 1.0 }, egui::Modifiers::NONE);
     tool_event(&mut app, ToolEvent::Up { x: 90.0, y: 70.0 }, egui::Modifiers::NONE);
     let st = app.session.active().unwrap();
     assert_eq!(st.history.past_len(), steps, "no history step");

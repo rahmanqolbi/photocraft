@@ -284,38 +284,40 @@ fn grouped_marquee_respects_explicit_layer_and_group_targets() {
     }
 }
 
-/// A marquee starting on Background adds hits with Shift and replaces the set without it.
-/// Empty boxes preserve the additive base and clear a replacement, with no pixel movement.
+/// A press whose topmost hit is the Background is a copy candidate for another document
+/// (Photoshop), not a marquee: inside its own document it changes nothing — Shift or not,
+/// the selection is preserved and no pixels move. Only a press that hits nothing at all
+/// (the pasteboard) still starts the layer marquee.
 #[test]
-fn background_marquee_adds_with_shift_and_replaces_without_it_including_empty_hits() {
+fn background_press_is_a_copy_candidate_not_a_marquee() {
     let mut f = Fixture::new();
     let [a, b, c] = f.layers;
     let before = f.bounds();
     for (initial, from, to, mods, expected) in [
-        (vec![a], [28.0, 4.0], [70.0, 24.0], Modifiers::SHIFT, vec![a, b, c]),
-        (vec![a, b], [28.0, 4.0], [70.0, 24.0], Modifiers::SHIFT, vec![a, b, c]),
+        (vec![a], [28.0, 4.0], [70.0, 24.0], Modifiers::SHIFT, vec![a]),
+        (vec![a, b], [28.0, 4.0], [70.0, 24.0], Modifiers::SHIFT, vec![a, b]),
         (vec![a], [4.0, 4.0], [22.0, 24.0], Modifiers::SHIFT, vec![a]),
         (vec![a], [4.0, 32.0], [70.0, 48.0], Modifiers::SHIFT, vec![a]),
-        (vec![a], [28.0, 4.0], [70.0, 24.0], Modifiers::NONE, vec![b, c]),
-        (vec![a], [4.0, 32.0], [70.0, 48.0], Modifiers::NONE, vec![]),
+        (vec![a], [28.0, 4.0], [70.0, 24.0], Modifiers::NONE, vec![a]),
+        (vec![a], [4.0, 32.0], [70.0, 48.0], Modifiers::NONE, vec![a]),
         (vec![], [-4.0, -4.0], [70.0, 24.0], Modifiers::NONE, vec![a, b, c]),
     ] {
         f.select(&initial);
         f.gesture(from, to, mods);
         f.assert_selected(&expected);
-        assert_eq!(f.bounds(), before, "marquees select without moving pixels");
+        assert_eq!(f.bounds(), before, "no pixels move inside the source document");
     }
 }
 
-/// A Background marquee crosses A and B while C starts selected. Only movable hits join the
-/// selection with Shift, or replace it without Shift (#11102).
+/// The same with A locked: a Background press still only arms the copy candidate; the
+/// selection (C) is untouched whatever locks A carries.
 #[test]
-fn background_marquee_skips_position_and_all_locked_layers() {
-    for (locks, mods, expected) in [
-        (json!({"position": true}), Modifiers::SHIFT, &[1_usize, 2][..]),
-        (json!({"position": true}), Modifiers::NONE, &[1][..]),
-        (json!({"all": true}), Modifiers::SHIFT, &[1, 2][..]),
-        (json!({}), Modifiers::SHIFT, &[0, 1, 2][..]),
+fn background_press_ignores_other_layers_locks() {
+    for (locks, mods) in [
+        (json!({"position": true}), Modifiers::SHIFT),
+        (json!({"position": true}), Modifiers::NONE),
+        (json!({"all": true}), Modifiers::SHIFT),
+        (json!({}), Modifiers::SHIFT),
     ] {
         let mut f = Fixture::new();
         let [a, _, c] = f.layers;
@@ -323,8 +325,8 @@ fn background_marquee_skips_position_and_all_locked_layers() {
         f.select(&[c]);
         let before = f.bounds();
         f.gesture([4.0, 26.0], [49.0, 13.0], mods);
-        f.assert_selected(&expected.iter().map(|&index| f.layers[index]).collect::<Vec<_>>());
-        assert_eq!(f.bounds(), before, "marquees select without moving pixels");
+        f.assert_selected(&[c]);
+        assert_eq!(f.bounds(), before, "no pixels move inside the source document");
     }
 }
 

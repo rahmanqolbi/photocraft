@@ -140,7 +140,8 @@ fn arm_move_transfer(app: &mut PhotocraftApp, ctx: &egui::Context, index: usize)
         if app.session.active_index() == Some(index) {
             return false;
         }
-        let Some(previous) = layer_drag(app).map(|d| d.floating_before) else { return false };
+        // A Background candidate has no layer drag and no float to restore.
+        let previous = layer_drag(app).and_then(|d| d.floating_before);
         // An Option-drag of an existing float first drops it and floats a copy. Take that
         // compound start back before restoring the captured float, so document, history and
         // floating revision remain one consistent source state.
