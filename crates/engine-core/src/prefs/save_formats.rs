@@ -9,7 +9,7 @@ use super::{Result, Session, Value, json};
 
 pub const COMMAND: &str = "edit.customizeSaveFormats";
 
-/// File › Save As formats: (filter name, extensions). PSD, PSB and PhotoCraft's own format, which
+/// File › Save As formats: (filter name, extensions). PSD, PSB and PhotoSoft's own format, which
 /// keep the most of a document, then the rest by name, so a long list stays easy to search. The
 /// filter matching the suggested name's extension comes first, so a .pcraft document saves as
 /// .pcraft by default and everything else keeps defaulting to PSD. The PSD type takes `.psb` too:
@@ -18,7 +18,7 @@ pub const COMMAND: &str = "edit.customizeSaveFormats";
 pub const SAVE_FILTERS: &[(&str, &[&str])] = &[
     ("PSD Document", &["psd", "psb"]),
     ("PSB Large Document", &["psb"]),
-    ("PhotoCraft", &["pcraft"]),
+    ("PhotoSoft", &["pcraft"]),
     ("Amiga IFF", &["iff"]),
     ("BMP", &["bmp", "dib"]),
     ("Cineon", &["cin"]),
@@ -27,7 +27,7 @@ pub const SAVE_FILTERS: &[(&str, &[&str])] = &[
     ("DPX", &["dpx"]),
     ("FITS", &["fits", "fit"]),
     ("GIF", &["gif"]),
-    // BMP and GIF are also in Photoshop's Save As list; ICO is PhotoCraft's own (#4357): up to
+    // BMP and GIF are also in Photoshop's Save As list; ICO is PhotoSoft's own (#4357): up to
     // 256×256, with alpha.
     ("ICO", &["ico"]),
     ("JPEG", &["jpg", "jpeg"]),

@@ -88,7 +88,7 @@ mod tests {
     #[test]
     fn agent_default_is_private_lazy_and_preserves_stable_documents() {
         let fixture = Fixture::new();
-        let stable = fixture.root.join("Documents/ArtCraft/Agents/PhotoCraft");
+        let stable = fixture.root.join("Documents/ArtCraft/Agents/PhotoSoft");
         std::fs::create_dir_all(&stable).unwrap();
         std::fs::write(stable.join("existing-document"), b"stable document bytes").unwrap();
         let spec = launch_profile::profile_spec_with_extra(vec![stable.clone()]);
@@ -106,7 +106,7 @@ mod tests {
     #[test]
     fn stable_agent_known_folder_and_overlaps_refuse() {
         let fixture = Fixture::new();
-        let stable = fixture.root.join("redirected documents/ArtCraft/Agents/PhotoCraft");
+        let stable = fixture.root.join("redirected documents/ArtCraft/Agents/PhotoSoft");
         std::fs::create_dir_all(&stable).unwrap();
         std::fs::write(stable.join("existing-document"), b"stable document bytes").unwrap();
         let spec = launch_profile::profile_spec_with_extra(vec![stable.clone()]);

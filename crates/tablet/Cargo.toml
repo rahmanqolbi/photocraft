@@ -32,7 +32,7 @@ objc2-app-kit = { version = "=0.3.2", default-features = false, features = ["std
 x11rb = { version = "=0.13.2", default-features = false, features = ["xinput"] }
 log = { workspace = true }
 
-# WinTab 1.4: a system context on PhotoCraft's real window supplies pressure, tilt, rotation and
+# WinTab 1.4: a system context on PhotoSoft's real window supplies pressure, tilt, rotation and
 # the eraser end while Windows Ink is disabled. `wintab` safely wraps the vendor's wintab32.dll,
 # loaded at run time; only the Windows target builds it. `windows` is pinned to the version
 # `wintab` uses. `wintab-sys` is the FFI layer `wintab` pulls in; pin it too so a lockfile

@@ -182,7 +182,7 @@ def producer_platforms(source):
     return platforms
 
 
-# The pinned nightly-apps.json PhotoCraft row has Windows, Linux and macOS targets.
+# The pinned nightly-apps.json PhotoSoft row has Windows, Linux and macOS targets.
 # These are the corresponding names from the pinned nightly_signer_settings.py.
 NIGHTLY_SIGNER_SECRETS = {
     "APPLE_CERTIFICATE", "APPLE_CERTIFICATE_PASSWORD", "APPLE_ID", "APPLE_PASSWORD",
@@ -284,15 +284,15 @@ class Response:
 class DispatchBoundary(unittest.TestCase):
     def setUp(self):
         # All generated metadata is synthetic, including the presence-only mock token.
-        self.event = {"action": "completed", "repository": {"full_name": "storytold/photocraft"},
+        self.event = {"action": "completed", "repository": {"full_name": "rahmanqolbi/photocraft"},
                       "workflow_run": {"id": 71, "run_attempt": 1, "status": "completed",
                                        "conclusion": "success", "event": "schedule",
                                        "path": ".github/workflows/nightly.yml", "head_branch": "main",
-                                       "head_repository": {"full_name": "storytold/photocraft"}}}
+                                       "head_repository": {"full_name": "rahmanqolbi/photocraft"}}}
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.event_path = Path(self.temp.name) / "event.json"
-        self.env = {"GITHUB_REPOSITORY": "storytold/photocraft", "GITHUB_EVENT_NAME": "workflow_run",
+        self.env = {"GITHUB_REPOSITORY": "rahmanqolbi/photocraft", "GITHUB_EVENT_NAME": "workflow_run",
                     "GITHUB_EVENT_PATH": str(self.event_path), "GH_TOKEN": "synthetic-not-a-token"}
         scripts = inline_scripts(DISPATCHER)
         if len(scripts) != 1:
@@ -327,7 +327,7 @@ class DispatchBoundary(unittest.TestCase):
         opener.return_value.open.assert_called_once()
         request = opener.return_value.open.call_args.args[0]
         self.assertEqual(request.full_url,
-                         "https://api.github.com/repos/storytold/photocraft/actions/workflows/nightly-sign.yml/dispatches")
+                         "https://api.github.com/repos/rahmanqolbi/photocraft/actions/workflows/nightly-sign.yml/dispatches")
         self.assertEqual(request.get_method(), "POST")
         self.assertEqual(json.loads(request.data), {"ref": "refs/heads/nightly-signer", "inputs": {
             "producer_run_id": "71", "producer_run_attempt": "1"}})
@@ -640,11 +640,11 @@ class NightlyEnabledCallers(unittest.TestCase):
     """Producer and signer run only in their exact context, for the reviewed manual actor."""
 
     GUARDS = {
-        "nightly.yml": "github.repository == 'storytold/photocraft' && github.ref == 'refs/heads/main' && "
+        "nightly.yml": "github.repository == 'rahmanqolbi/photocraft' && github.ref == 'refs/heads/main' && "
                        "github.ref_type == 'branch' && (github.event_name == 'schedule' || "
                        "github.event_name == 'workflow_dispatch')",
-        "nightly-dispatch.yml": "github.repository == 'storytold/photocraft' && github.event_name == 'workflow_run'",
-        "nightly-sign.yml": "github.repository == 'storytold/photocraft' && github.event_name == 'workflow_dispatch' && "
+        "nightly-dispatch.yml": "github.repository == 'rahmanqolbi/photocraft' && github.event_name == 'workflow_run'",
+        "nightly-sign.yml": "github.repository == 'rahmanqolbi/photocraft' && github.event_name == 'workflow_dispatch' && "
                             "github.ref == 'refs/heads/nightly-signer' && github.ref_type == 'branch'",
     }
 
@@ -724,7 +724,7 @@ class NightlyInstalledPolicy(unittest.TestCase):
         example = json.loads((ROOT / "docs/nightly-signing-policy.example.json").read_text())
         self.assertEqual(set(self.policy), set(example))
         self.assertEqual(self.policy["schema"], "craft-nightly-release-policy/v3")
-        self.assertEqual(self.policy["repository"], "storytold/photocraft")
+        self.assertEqual(self.policy["repository"], "rahmanqolbi/photocraft")
         self.assertEqual(self.policy["release_branch"], SIGNER_BRANCH, "the signer runs on its dedicated branch")
         # Both read from the GitHub API (the repository and nightly.yml's registration on main).
         for key in ("repository_id", "producer_workflow_id"):
@@ -761,7 +761,7 @@ class NightlyInstalledPolicy(unittest.TestCase):
         candidate = self.policy["candidate_policy"]
         self.assertEqual(set(candidate), {"schema", "epoch", "repository", "branch", "required_workflows", "sonar"})
         self.assertEqual(candidate["schema"], "craft-nightly-candidate-policy/v3")
-        self.assertEqual((candidate["repository"], candidate["branch"]), ("storytold/photocraft", "main"))
+        self.assertEqual((candidate["repository"], candidate["branch"]), ("rahmanqolbi/photocraft", "main"))
         self.assertTrue(isinstance(candidate["epoch"], str) and 0 < len(candidate["epoch"]) <= 128)
         rows = candidate["required_workflows"]
         self.assertTrue(rows)

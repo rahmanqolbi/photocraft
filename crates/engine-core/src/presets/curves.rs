@@ -28,7 +28,7 @@ use crate::commands::CommandSpec;
 use crate::{EngineError, Result, Session};
 use photocraft_doc::adjust::ToneSpace;
 
-/// The extension of PhotoCraft's curve preset file.
+/// The extension of PhotoSoft's curve preset file.
 pub const EXT: &str = "pcrv";
 /// The file format this reads and writes.
 const VERSION: u32 = 1;

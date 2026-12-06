@@ -1,4 +1,4 @@
-//! The Home screen: the framework start page with PhotoCraft's recent files, links and drop hint, and the Home rule
+//! The Home screen: the framework start page with PhotoSoft's recent files, links and drop hint, and the Home rule
 //! the options bar's button, the rail's Home link and `window.home` share.
 
 use craft::behavior::IconId;

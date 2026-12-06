@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use craft::host::PickRequest;
 use photocraft_color::{ColorMode, SampleType};
 
-/// Everything File › Open reads: PhotoCraft, Photoshop, OpenRaster, Krita and Affinity documents, flat images, and
+/// Everything File › Open reads: PhotoSoft, Photoshop, OpenRaster, Krita and Affinity documents, flat images, and
 /// Photoshop brushes (.abr), gradients (.grd), layer styles (.asl), swatches (.aco, .act, .ase) and keyboard shortcut sets
 /// (.kys), which go to the preset libraries and Edit › Keyboard Shortcuts.
 pub(super) const OPEN_EXTS: &[&str] = &[
@@ -25,7 +25,7 @@ const SVG_EXTS: &[&str] = &["svg", "svgz"];
 pub(super) const OPEN_FILTERS: &[(&str, &[&str])] = &[
     ("Photoshop", &["psd", "psdt"]),
     ("Large Document Format", &["psb"]),
-    ("PhotoCraft", &["pcraft"]),
+    ("PhotoSoft", &["pcraft"]),
     ("Affinity", &["af", "afdesign", "afphoto", "afpub"]),
     ("Amiga IFF", &["iff", "lbm", "ilbm"]),
     ("BMP", &["bmp", "dib"]),

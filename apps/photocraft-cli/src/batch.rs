@@ -123,7 +123,7 @@ pub(crate) fn batch(a: &BatchArgs, out: &mut dyn Write, err: &mut dyn Write) -> 
     for (input, target) in inputs.iter().zip(targets) {
         let input = Path::new(&input.path);
         // The selected format encodes the bytes, whatever extension `--naming` gives the file.
-        // Without --format, a file PhotoCraft only opens (.kra, raw, …) is saved as PSD, the
+        // Without --format, a file PhotoSoft only opens (.kra, raw, …) is saved as PSD, the
         // same format `--naming`'s {ext} plans.
         let ext = format.map_or_else(|| photocraft_engine::file_cmds::batch_same_format(&input.to_string_lossy()), str::to_owned);
         let mut h = Headless::trusted_local();
@@ -271,7 +271,7 @@ mod batch_action_set_tests {
             invoke(&["batch", "--actions", &path("steps.json"), "--in", &path("in"), "--out", &path("out"), "--format", "png"]);
         assert_eq!(code, 0, "{stdout}{stderr}");
         assert!(dir.join("out/wall.png").is_file(), "{stdout}{stderr}");
-        // Without `--format` a texture is saved as PSD, as other formats PhotoCraft only reads.
+        // Without `--format` a texture is saved as PSD, as other formats PhotoSoft only reads.
         let Invoke { code, stdout, stderr } = invoke(&["batch", "--actions", &path("steps.json"), "--in", &path("in"), "--out", &path("same")]);
         assert_eq!(code, 0, "{stdout}{stderr}");
         assert!(dir.join("same/wall.psd").is_file(), "{stdout}{stderr}");

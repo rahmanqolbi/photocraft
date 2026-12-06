@@ -1,4 +1,4 @@
-name: PhotoCraft unsigned nightly
+name: PhotoSoft unsigned nightly
 
 # Automated scheduled nightly builds at 05:00 UTC plus manual runs by the reviewed manual actors.
 on:

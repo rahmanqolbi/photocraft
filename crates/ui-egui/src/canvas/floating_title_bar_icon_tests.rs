@@ -1,4 +1,4 @@
-//! Inspect the title bar that the floating-window path actually draws, using PhotoCraft's bundled mark.
+//! Inspect the title bar that the floating-window path actually draws, using PhotoSoft's bundled mark.
 
 use craft::ui::shell::{Title, TitleBar};
 use craft::window::policy::{CaptionFamily, Captions, Decision, Desktop, DesktopKind, Frame};

@@ -1,58 +1,65 @@
-# PhotoCraft app icon
+# PhotoSoft app icon
 
-A **nine-tailed kitsune with a brow diamond**: an engraving portrait, seated, looking back at the
-viewer, in the Crafting Apps' owl-template framing (full-bleed field, head and body filling the
-tile, tails running off the edges).
+A **"PS" monogram**: the initials of PhotoSoft as two clean strokes — P (stem +
+bowl) and S (a single curve with rounded terminals) — in Paper on a deep
+ink-navy field. No ornament, no extra marks: the letter pair is the whole logo,
+readable down to 16 px.
 
 ## Palette
 
-Exactly three colours:
-
-| Colour | Hex | Used for |
+| Colour | Value | Used for |
 |---|---|---|
-| Ink | `#0b0b0c` | line work and contours |
-| Paper | `#efe9dc` | the figure |
-| PhotoCraft blue (app colour) | `#2f7bf5` | the full-bleed field |
+| Ink navy (field) | gradient `#232f42` → `#0b111c` | the full-bleed rounded-square field |
+| Paper | `#f4efe6` | the letterforms |
 
 ## Geometry
 
-A 512-unit tile (`viewBox="0 0 512 512"`), rounded square with `rx=112`, no border. The macOS
-renders pad it onto Apple's 824/1024 icon grid; the Windows and Linux renders use the whole tile,
-as the other Crafting Apps do.
+A 512-unit tile (`viewBox="0 0 512 512"`), rounded square with `rx=112`, no
+border. Both letters are single stroked paths (`stroke-width` 48, round join;
+the S uses round caps), optically centred as a pair on the tile. The macOS
+renders pad it onto Apple's 824/1024 icon grid; the Windows and Linux renders
+use the whole tile.
 
 ## Provenance
 
-The owner's original drawing, made in ArtCraft (2880 px, engraving style, keyed to the palette),
-vectorised. License: see `LICENSE.txt`.
+An original geometric vector construction made for this fork (hand-written SVG:
+two stroked paths over a gradient field, no third-party material, no traced
+artwork). It is not a derivative of any other product's logo — "PS" here is
+simply the PhotoSoft initials. Licensed like the rest of the project, MIT OR
+Apache-2.0. License: see `LICENSE.txt`.
+
+The PhotoSoft master is `photosoft.svg`; `photocraft.svg` and
+`photocraft-small.svg` carry identical copies because those filenames are the
+machine names the packaging expects (see `docs/photosoft.md`).
 
 ## Files
 
-- `photocraft.svg`: canonical master (traced at 2048 px).
-- `photocraft-small.svg`: lighter trace (traced at 1024 px); also the hicolor scalable icon.
-- `photocraft-1024.png`: 1024 px render on the macOS grid.
-- `photocraft.icns`: macOS bundle icon (`CFBundleIconFile`).
-- `photocraft.ico`: Windows icon, 16–256 px, embedded in the `.exe` by `apps/photocraft/build.rs`.
-- `hicolor/<size>/apps/ai.storyteller.photocraft.png` (16–512) and `hicolor/scalable/...svg`:
-  Linux icon theme.
+- `photocraft.svg`: canonical master (identical to `photosoft.svg`).
+- `photocraft-small.svg`: identical master; also the hicolor scalable icon.
+- `photocraft-1024.png`: 1024 px render on the macOS grid (824 content centred).
+- `photocraft.icns`: macOS bundle icon (`CFBundleIconFile`); PNG entries only.
+  Regenerate canonically with `packaging/icons.sh` on macOS (it uses
+  `iconutil`); the copy here was packed from the same PNG renders.
+- `photocraft.ico`: Windows icon, 16–256 px, embedded in the `.exe` by
+  `apps/photocraft/build.rs`; packed by `cargo xtask ico`.
+- `hicolor/<size>/apps/com.photosoft.photosoft.png` (16–512) and
+  `hicolor/scalable/...svg`: Linux icon theme.
 
-The app also sets the window icon and Wayland app ID at runtime (`apps/photocraft/src/app_icon.rs`,
-`main.rs`). On Windows the taskbar shows the icon of the Start Menu shortcut that launches the
-exe, so the MSI's `<Icon Id>` keeps the `.exe` extension (ICE50); `app_icon.rs` documents the
+The app also sets the window icon and Wayland app ID at runtime
+(`apps/photocraft/src/app_icon.rs`, `main.rs`). On Windows the taskbar shows
+the icon of the Start Menu shortcut that launches the exe, so the MSI's
+`<Icon Id>` keeps the `.exe` extension (ICE50); `app_icon.rs` documents the
 details and tests the `.ico` sizes and the WiX icon references.
-
-## Regenerate
-
-Replace `photocraft.svg` (and `photocraft-small.svg`), then run `packaging/icons.sh`. It needs
-`resvg`, plus `iconutil` on macOS; the `.ico` is packed by `cargo xtask ico`.
 
 ## Nightly channel
 
-The nightly derivatives keep the foreground artwork, alpha and Mac padding unchanged. Only the
-background contribution changes from the stable blue to the selected deep background. There is
-no letter badge or crescent; the app and Launcher also identify the channel in text.
+The nightly derivatives (`photocraft-nightly.*`) are not rebuilt for this art:
+they keep the upstream artwork and provenance in `nightly-provenance.json`.
+The stable channel icon above is the PhotoSoft identity.
 
-`photocraft-nightly.png` and its nine-frame ICO use the existing own256 master. The separate
-`photocraft-nightly-1024.png` and eleven-slot ICNS use the actual padded Mac1024 master, not an
-upscale. Input/output hashes, the palette-fit recipe and container sizes are recorded in
-[`nightly-provenance.json`](nightly-provenance.json). Stable source files are not recoloured.
-The old N-marked private Windows isolation package is separate and is not rebuilt for this art.
+## Regenerate
+
+Replace `photosoft.svg`, copy it to `photocraft.svg` / `photocraft-small.svg`,
+render the PNG sizes, then run `packaging/icons.sh` (needs `resvg`, plus
+`iconutil` on macOS for the `.icns`); the `.ico` is packed by `cargo xtask ico`.
+The outputs are committed, so packaging never needs these tools.

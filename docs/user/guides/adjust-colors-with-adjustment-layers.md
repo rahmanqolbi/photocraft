@@ -1,6 +1,6 @@
 ---
 title: Adjust colors without changing your pixels
-description: Add a Curves, Levels or other adjustment layer in PhotoCraft so you can change or switch it off later.
+description: Add a Curves, Levels or other adjustment layer in PhotoSoft so you can change or switch it off later.
 order: 20
 verified: 0.23.1
 ---
@@ -20,7 +20,7 @@ The adjustments in the menu are **Brightness/Contrast**, **Levels**, **Curves**,
 ## Limit it to one area
 
 1. Select the area first, for example with the **Elliptical Marquee Tool**. See [Select part of an image and mask it](select-and-mask.md).
-2. Add the adjustment layer as above. PhotoCraft uses the selection as the new layer’s mask, so the adjustment affects only that area.
+2. Add the adjustment layer as above. PhotoSoft uses the selection as the new layer’s mask, so the adjustment affects only that area.
 
 ## Change it later
 

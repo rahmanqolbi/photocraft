@@ -715,7 +715,7 @@ macro_rules! selection_menu {
 }
 
 /// Photoshop's selection-tool context menu with an active selection, in its order. Its Generative
-/// Fill row has no PhotoCraft command and is left out. Rows stay visible and normally follow
+/// Fill row has no PhotoSoft command and is left out. Rows stay visible and normally follow
 /// their menu-bar twins, with additional mode restrictions for the marquee and lasso menus.
 pub const SELECTION_MENU: &[Row] = selection_menu![
     Some(("Distort", "edit.transform.distort")),

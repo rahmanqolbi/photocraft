@@ -159,7 +159,7 @@ fn color_vibrance_greys_in_lab() {
     assert_eq!((layer_count(&s), past(&s)), (n, p));
 }
 
-/// Done-when 3: the three kinds PhotoCraft does not have yet stay greyed in every mode, and the
+/// Done-when 3: the three kinds PhotoSoft does not have yet stay greyed in every mode, and the
 /// command still refuses them as "not available yet" - including the modes that grey colorVibrance.
 #[test]
 fn the_three_kinds_that_do_not_exist_stay_greyed_and_refused() {

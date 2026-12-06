@@ -1,5 +1,5 @@
 //! Edit › Keyboard Shortcuts and Menus: the framework's Keyboard Shortcuts dialog over a draft
-//! keymap, with PhotoCraft's Menus tab beside it.
+//! keymap, with PhotoSoft's Menus tab beside it.
 //!
 //! The session holds everything the dialog edits: the draft keymap, the shortcut sets, the Menus
 //! draft and the text of a set waiting to be reviewed. Cancel drops it and the runtime never saw
@@ -76,7 +76,7 @@ impl MenusDraft {
     }
 }
 
-/// The built-in sets: PhotoCraft's defaults.
+/// The built-in sets: PhotoSoft's defaults.
 fn builtins() -> [(&'static str, Overrides); 1] {
     [(DEFAULTS_NAME, Overrides::new())]
 }
@@ -272,7 +272,7 @@ fn pass(app: &mut PhotocraftApp, ui: &mut egui::Ui, press_ok: bool) {
 }
 
 /// The alert ticking Use Legacy Undo Shortcuts shows.
-pub(crate) const LEGACY_UNDO_NOTE: &str = "This change will take effect the next time you start PhotoCraft.";
+pub(crate) const LEGACY_UNDO_NOTE: &str = "This change will take effect the next time you start PhotoSoft.";
 
 /// Use Legacy Undo Shortcuts (#14319), under the Set row. The keys of this run were chosen when it started, so the
 /// list and the set don't change.

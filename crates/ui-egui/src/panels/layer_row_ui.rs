@@ -1,4 +1,4 @@
-//! What the Layers panel rows read from the document that only PhotoCraft knows: the adjustments it keeps as imported
+//! What the Layers panel rows read from the document that only PhotoSoft knows: the adjustments it keeps as imported
 //! but cannot render ([`unsupported_key`]), and the rows a pending crop shows in place of the layers ([`CropRows`]).
 
 use craft::layers::ui::filter::LayerFilter;
@@ -10,7 +10,7 @@ use photocraft_doc::{Adjustment, Document, Layer, LayerContent, LayerId};
 
 use crate::PhotocraftApp;
 
-/// The PSD key of the adjustment `l` holds when PhotoCraft keeps it as imported but cannot
+/// The PSD key of the adjustment `l` holds when PhotoSoft keeps it as imported but cannot
 /// render it.
 pub fn unsupported_key(l: &Layer) -> Option<&str> {
     match &l.content {

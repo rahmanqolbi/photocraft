@@ -1,4 +1,4 @@
-//! The real PhotoCraft dialog and engine preference command, exercised with built-in format names.
+//! The real PhotoSoft dialog and engine preference command, exercised with built-in format names.
 
 use egui::accesskit::Role;
 use egui::{Key, Pos2};

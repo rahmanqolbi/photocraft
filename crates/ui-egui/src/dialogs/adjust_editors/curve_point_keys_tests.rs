@@ -1,4 +1,4 @@
-//! The Curves graph's point keys in PhotoCraft (#14438): with a point selected, Ctrl+Tab and Ctrl+Shift+Tab step
+//! The Curves graph's point keys in PhotoSoft (#14438): with a point selected, Ctrl+Tab and Ctrl+Shift+Tab step
 //! through the points instead of switching documents, and Delete on an end point deselects it. The stepping itself
 //! is the framework's (`CurveGraph::tab_steps`, craft-libs `curve_point_keys`); these check that the Curves dialog
 //! and Properties turn it on and that the app's Next / Previous Document gives way to it only while a point is

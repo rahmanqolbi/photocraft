@@ -25,7 +25,7 @@ impl<'a> LayerHost<'a> {
         Self { app, layer }
     }
 
-    /// PhotoCraft's measured horizontal selection shortcuts take 1/5 pt, rather than the shared editor's 2/10.
+    /// PhotoSoft's measured horizontal selection shortcuts take 1/5 pt, rather than the shared editor's 2/10.
     /// Keep its existing behavior for mixed values of the edited metric, vertical text and a bare caret.
     fn point_metric_step(&self, selection: TextSelection, by: f32, uniform: fn(&TextLayer, Range<usize>) -> bool) -> f32 {
         let Some(text) = self.app.session.active().and_then(|st| text_layer(&st.doc, self.layer)) else { return by };

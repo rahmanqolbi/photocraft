@@ -236,7 +236,7 @@ fn flip_jitter_keeps_the_geometric_anchor_for_both_generated_flip_states() {
 
 #[test]
 fn enlarged_odd_tips_keep_the_geometric_bound_and_real_stroke_output() {
-    // Original solid masks generated here; the oracle is PhotoCraft's unchanged formatless mapping.
+    // Original solid masks generated here; the oracle is PhotoSoft's unchanged formatless mapping.
     let region = Rect::new(0, 0, 260, 260);
     for (w, h) in [(1, 1), (1, 3), (3, 1), (3, 3), (9, 9)] {
         let b = brush(w, h, 128.0);

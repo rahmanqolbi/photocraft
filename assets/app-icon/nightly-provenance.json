@@ -5,7 +5,7 @@
   "source_commit": "06afefff534fb18ca7ea2725a9f476fe477dbd29",
   "inputs": [
     {
-      "path": "assets/app-icon/hicolor/256x256/apps/ai.storyteller.photocraft.png",
+      "path": "assets/app-icon/hicolor/256x256/apps/com.photosoft.photosoft.png",
       "sha256": "efd02e0b8ea76c59fbc3a9692ddc21faae6064cc9f9492898df1facec3b5b57d",
       "purpose": "Windows/Linux native256 master"
     },

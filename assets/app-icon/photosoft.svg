@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>PhotoSoft — PS monogram</title>
+  <defs>
+    <linearGradient id="field" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#232f42"/>
+      <stop offset="1" stop-color="#0b111c"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#field)"/>
+  <g transform="translate(-28 0)" fill="none" stroke="#f4efe6" stroke-width="48" stroke-linejoin="round">
+    <!-- P: stem + bowl -->
+    <path d="M150 356 V154 H212 A42 42 0 0 1 212 238 H150"/>
+    <!-- S: satu garis lengkung, terminal membulat -->
+    <path stroke-linecap="round" d="M410 200 C398 162 350 150 330 180 C314 204 330 228 362 242 C396 257 418 272 412 306 C404 350 340 366 318 330"/>
+  </g>
+</svg>
