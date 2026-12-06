@@ -277,7 +277,9 @@ fn grouped_marquee_respects_explicit_layer_and_group_targets() {
         f.app.ui.tool_options.move_target = target.into();
         f.select(&[c]);
         let before = f.bounds();
-        f.gesture([4.0, 4.0], [22.0, 24.0], Modifiers::SHIFT);
+        // From the pasteboard: a press on the Background itself is a copy candidate
+        // now, not a marquee (see `background_press_is_a_copy_candidate_not_a_marquee`).
+        f.gesture([-4.0, -4.0], [22.0, 24.0], Modifiers::SHIFT);
         let hit = if target == "layer" { a } else { group };
         f.assert_selected(&[c, hit]);
         assert_eq!(f.bounds(), before);

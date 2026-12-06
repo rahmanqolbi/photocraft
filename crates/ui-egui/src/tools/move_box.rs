@@ -71,6 +71,15 @@ pub(crate) fn release(app: &mut PhotocraftApp, p: [f64; 2]) -> bool {
     if b.background.is_some() {
         // Released inside its own document (a transfer to another document consumes the
         // drag before this): the locked Background stays put and nothing is selected.
+        // A plain click (no drag) keeps the locked-click behaviour: it clears the layer
+        // targets, as a locked-only marquee press did before the candidate existed.
+        if p == b.start
+            && !b.add
+            && let Err(e) = app.run("select.deselectLayers", json!({}))
+        {
+            app.ui.status = e;
+            app.ui.status_error = true;
+        }
         return true;
     }
     let b = LayerBox { end: p, ..b };
