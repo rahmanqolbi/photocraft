@@ -74,6 +74,11 @@ winsafe = { version = "=0.0.29", default-features = false, features = ["kernel",
 # Share window on Windows (`dialogs/export_dialog.rs`, `share`). Pinned like winsafe above.
 robius-share = "=0.3.0"
 
+# Embeds the Common-Controls v6 manifest into this package's Windows binaries
+# (tests and examples; see `build.rs`).
+[target.'cfg(target_os = "windows")'.build-dependencies]
+winresource = "0.1"
+
 # Safe physical display dimensions for View > Actual Size. Both are already in the lockfile.
 [target.'cfg(target_os = "macos")'.dependencies]
 core-graphics = "=0.23.2"
