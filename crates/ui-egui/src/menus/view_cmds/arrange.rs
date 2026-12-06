@@ -70,6 +70,17 @@ pub(super) fn arrange(app: &mut PhotocraftApp, k: &str, p: &Value) -> Result<Val
             app.ui.windows.clear();
             Ok(json!({"arrange": "tabs"}))
         }
+        // Floating documents as their own operating system windows (taskbar entry, Alt+Tab,
+        // hidden with the application when it is minimized) instead of panels inside the workspace.
+        "osWindows" => {
+            use photocraft_engine::prefs::FloatingStyle;
+            let next = match app.session.prefs().workspace.floating_style {
+                FloatingStyle::Os => FloatingStyle::Workspace,
+                FloatingStyle::Workspace => FloatingStyle::Os,
+            };
+            app.run("prefs.set", json!({"values": {"workspace.floatingStyle": next.as_str()}}))?;
+            Ok(json!({"floatingStyle": next.as_str()}))
+        }
         "newWindowForDocument" => {
             let doc = app.session.active_index().ok_or("no document")?;
             Ok(json!({"window": float_window(app, doc, 0, false)}))

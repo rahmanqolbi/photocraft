@@ -749,6 +749,7 @@ pub static CATALOG: &[(&[&str], &str, Option<&str>, &str)] = &[
     (&["Window", "Arrange"], "---", None, "---"),
     (&["Window", "Arrange"], "Float in Window", None, "window.arrange.floatInWindow"),
     (&["Window", "Arrange"], "Float All in Windows", None, "window.arrange.floatAllInWindows"),
+    (&["Window", "Arrange"], "Floating Windows Use the Taskbar", None, "window.arrange.osWindows"),
     (&["Window", "Arrange"], "---", None, "---"),
     (&["Window", "Arrange"], "New Window for Document", None, "window.arrange.newWindowForDocument"),
     (&["Window", "Arrange"], "---", None, "---"),

@@ -824,6 +824,7 @@ pub fn extra_windows(app: &mut PhotocraftApp, ctx: &egui::Context) {
         // default (`canvas::floating::show`), so no operating system viewport is opened.
         return;
     }
+    let owner_minimized = owner_minimized(ctx);
     let wins = app.ui.windows.clone();
     let mut close_docs = Vec::new();
     for w in wins.into_iter().filter(|w| w.open) {
@@ -834,7 +835,11 @@ pub fn extra_windows(app: &mut PhotocraftApp, ctx: &egui::Context) {
         }
         let title = tab_title_at(app, w.document, w.view.zoom * 100.0);
         let vid = egui::ViewportId::from_hash_of(("docwin", w.id));
-        let mut builder = crate::os_window::builder().with_title(title).with_inner_size([800.0, 600.0]);
+        // A tab torn off the strip opens at the size of the ghost that was shown under the pointer.
+        let size = w.rect.map_or([800.0, 600.0], |[_, _, width, height]| [width.clamp(240.0, 4000.0), height.clamp(160.0, 4000.0)]);
+        let drawn = ctx.data(|d| d.get_temp::<u32>(drawn_frames_id(w.id))).unwrap_or(0);
+        // Declarative: egui sends the `Visible` command whenever this flips.
+        let mut builder = crate::os_window::builder().with_title(title).with_inner_size(size).with_visible(document_window_visible(owner_minimized, drawn));
         if let Some([x, y]) = w.position {
             builder = builder.with_position([x, y]);
         }
@@ -856,6 +861,11 @@ pub fn extra_windows(app: &mut PhotocraftApp, ctx: &egui::Context) {
                 crate::zoom_window_fit::follow(app, ui.ctx(), class, vid, &w, &mut view, rect);
             });
         });
+        ctx.data_mut(|d| d.insert_temp(drawn_frames_id(w.id), drawn.saturating_add(1)));
+        if drawn == 0 {
+            // The window was created hidden; make sure the frame that shows it comes right away.
+            ctx.request_repaint();
+        }
         if let Some(win) = app.ui.windows.iter_mut().find(|x| x.id == w.id) {
             win.view = view;
             win.focused = focused;
@@ -872,6 +882,51 @@ pub fn extra_windows(app: &mut PhotocraftApp, ctx: &egui::Context) {
         }
     }
     app.ui.windows.retain(|w| w.open);
+}
+
+/// The application window is minimized. Document windows behave as if the application owned them
+/// (a Win32 owned window): they hide with it, taskbar button included, and come back when it is
+/// restored, while minimizing one document never touches the application.
+///
+/// eframe keeps running the main window's UI while a document viewport is visible, so this is
+/// seen on the frame after the minimize; once the windows are hidden it idles until the restore.
+fn owner_minimized(ctx: &egui::Context) -> bool {
+    ctx.input(|i| i.viewport().minimized == Some(true))
+}
+
+/// A document window shows once its first frame has been drawn (it opens hidden, so there is no
+/// flash of an empty window at the wrong place or size) and while the application is not minimized.
+fn document_window_visible(owner_minimized: bool, drawn_frames: u32) -> bool {
+    !owner_minimized && drawn_frames > 0
+}
+
+fn drawn_frames_id(window: u64) -> egui::Id {
+    egui::Id::unique(("docwin-drawn-frames", window))
+}
+
+#[cfg(test)]
+mod owner_tests {
+    use super::*;
+
+    #[test]
+    fn a_document_window_opens_hidden_and_follows_the_application_minimize() {
+        assert!(!document_window_visible(false, 0), "first frame: still hidden");
+        assert!(document_window_visible(false, 1), "shown once drawn");
+        assert!(!document_window_visible(true, 5), "hidden with the minimized application");
+        assert!(document_window_visible(false, 5), "and back when it is restored");
+    }
+
+    #[test]
+    fn the_owner_is_minimized_only_when_the_viewport_says_so() {
+        let ctx = egui::Context::default();
+        for (state, want) in [(Some(true), true), (Some(false), false), (None, false)] {
+            let mut raw = egui::RawInput::default();
+            raw.viewports.insert(egui::ViewportId::ROOT, egui::ViewportInfo { minimized: state, ..Default::default() });
+            let mut seen = None;
+            let _ = ctx.run_ui(raw, |ui| seen = Some(owner_minimized(ui.ctx())));
+            assert_eq!(seen, Some(want), "{state:?}");
+        }
+    }
 }
 
 /// Window › Arrange tiles: each document shown with its tile in `rect`, or `None` when the

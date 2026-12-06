@@ -1,4 +1,4 @@
-﻿<p align="center">
+<p align="center">
   <img src="assets/app-icon/hicolor/256x256/apps/com.photosoft.photosoft.png" width="128" height="128" alt="PhotoSoft icon: an original geometric mark">
 </p>
 
@@ -12,7 +12,7 @@
 
 <p align="center">
   <img alt="100% Rust" src="https://img.shields.io/badge/100%25-Rust-b7410e?style=flat-square&logo=rust">
-  <img alt="macOS Â· Windows Â· Linux Â· FreeBSD Â· Web" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux%20%C2%B7%20FreeBSD%20%C2%B7%20Web-native-2f7bf5?style=flat-square">
+  <img alt="macOS · Windows · Linux · FreeBSD · Web" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux%20%C2%B7%20FreeBSD%20%C2%B7%20Web-native-2f7bf5?style=flat-square">
   <img alt="License: MIT OR Apache-2.0" src="https://img.shields.io/badge/license-MIT%20%2F%20Apache--2.0-3a3a3a?style=flat-square">
   <img alt="Status: early alpha" src="https://img.shields.io/badge/status-early%20alpha-d69e2e?style=flat-square">
   <br>
@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/rahmanqolbi/photocraft"><b>PhotoSoft on GitHub</b></a> Â·
+  <a href="https://github.com/rahmanqolbi/photocraft"><b>PhotoSoft on GitHub</b></a> ·
   <a href="docs/photosoft.md">Build &amp; develop</a>
 </p>
 
@@ -40,14 +40,14 @@
 > [Based on PhotoCraft](#based-on-photocraft) and [NOTICE](NOTICE).
 
 <p align="center">
-  <a href="#features">Features</a> Â·
-  <a href="#everything-in-the-box">Everything in the box</a> Â·
-  <a href="#psd-without-compromise">PSD</a> Â·
-  <a href="#built-for-agents">Agents</a> Â·
-  <a href="#under-the-hood">Under the hood</a> Â·
-  <a href="#get-started">Get started</a> Â·
-  <a href="#downloads">Downloads</a> Â·
-  <a href="#based-on-photocraft">Fork notes</a> Â·
+  <a href="#features">Features</a> ·
+  <a href="#everything-in-the-box">Everything in the box</a> ·
+  <a href="#psd-without-compromise">PSD</a> ·
+  <a href="#built-for-agents">Agents</a> ·
+  <a href="#under-the-hood">Under the hood</a> ·
+  <a href="#get-started">Get started</a> ·
+  <a href="#downloads">Downloads</a> ·
+  <a href="#based-on-photocraft">Fork notes</a> ·
   <a href="NOTICE">NOTICE</a>
 </p>
 
@@ -56,7 +56,7 @@
 <table>
   <tr>
     <td width="25%" valign="top">
-      <h3>ðŸŽ›ï¸ Familiar by design</h3>
+      <h3>ðŸŽ›ï¸️ Familiar by design</h3>
       The menus, shortcuts, panels and tools are where your hands expect them, from âŒ˜J to â‡§âŒ˜D. If you know Photoshop, you already know PhotoSoft.
     </td>
     <td width="25%" valign="top">
@@ -64,7 +64,7 @@
       A GPU compositor on wgpu (Metal, Vulkan, DX12, WebGPU), copy-on-write tiles and multithreaded filters. No Electron, no web view, no waiting.
     </td>
     <td width="25%" valign="top">
-      <h3>ðŸ—‚ï¸ Real PSD files</h3>
+      <h3>ðŸ—‚ï¸️ Real PSD files</h3>
       Open, edit and save layered Photoshop documents. Re-saving keeps the render of 307 of the 309 psd-tools test files.
     </td>
     <td width="25%" valign="top">
@@ -149,7 +149,7 @@ Every screenshot here is the real app at work on public-domain art, rendered off
       <br>
       <sub>Free Transform on a rotated print, with every step listed in History.<br><i>The Tetons and the Snake River</i>, Ansel Adams, 1942</sub>
       <h3>Shape it any way you like</h3>
-      Free Transform with scale, rotate, skew, distort and perspective; exact 90Â° and 180Â° rotations and flips; Transform Again. Layers, type, shapes, masks and selections all transform together.
+      Free Transform with scale, rotate, skew, distort and perspective; exact 90° and 180° rotations and flips; Transform Again. Layers, type, shapes, masks and selections all transform together.
       <br><br>
       Full history, Toggle Last State and the History Brush mean every step can be undone, even one brush stroke at a time.
     </td>
@@ -173,14 +173,14 @@ Every screenshot here is the real app at work on public-domain art, rendered off
   <tr>
     <td width="33%" valign="top">
       <h4>ðŸ§° 68 tools</h4>
-      Move Â· Artboard Â· Rectangular and Elliptical Marquee Â· Single Row Marquee Â· Single Column Marquee Â· Lasso Â· Polygonal Lasso Â· Magnetic Lasso Â· Object Selection Â· Quick Selection Â· Magic Wand Â· Crop Â· Perspective Crop Â· Slice Â· Slice Select Â· Frame Â· Eyedropper Â· Color Sampler Â· Ruler Â· Note Â· Count Â· Remove Â· Spot Healing Brush Â· Healing Brush Â· Patch Â· Content-Aware Move Â· Red Eye Â· Brush Â· Pencil Â· Mixer Brush Â· Color Replacement Â· Clone Stamp Â· Pattern Stamp Â· History Brush Â· Art History Brush Â· Eraser Â· Background Eraser Â· Magic Eraser Â· Gradient Â· Paint Bucket Â· Blur Â· Sharpen Â· Smudge Â· Dodge Â· Burn Â· Sponge Â· Pen Â· Freeform Pen Â· Curvature Pen Â· Add Anchor Point Â· Delete Anchor Point Â· Convert Point Â· Horizontal and Vertical Type Â· Horizontal and Vertical Type Mask Â· Path Selection Â· Direct Selection Â· Rectangle Â· Ellipse Â· Triangle Â· Polygon Â· Line Â· Custom Shape Â· Hand Â· Rotate View Â· Zoom
+      Move · Artboard · Rectangular and Elliptical Marquee · Single Row Marquee · Single Column Marquee · Lasso · Polygonal Lasso · Magnetic Lasso · Object Selection · Quick Selection · Magic Wand · Crop · Perspective Crop · Slice · Slice Select · Frame · Eyedropper · Color Sampler · Ruler · Note · Count · Remove · Spot Healing Brush · Healing Brush · Patch · Content-Aware Move · Red Eye · Brush · Pencil · Mixer Brush · Color Replacement · Clone Stamp · Pattern Stamp · History Brush · Art History Brush · Eraser · Background Eraser · Magic Eraser · Gradient · Paint Bucket · Blur · Sharpen · Smudge · Dodge · Burn · Sponge · Pen · Freeform Pen · Curvature Pen · Add Anchor Point · Delete Anchor Point · Convert Point · Horizontal and Vertical Type · Horizontal and Vertical Type Mask · Path Selection · Direct Selection · Rectangle · Ellipse · Triangle · Polygon · Line · Custom Shape · Hand · Rotate View · Zoom
     </td>
     <td width="33%" valign="top">
-      <h4>ðŸ–Œï¸ A real brush engine</h4>
+      <h4>ðŸ–Œï¸️ A real brush engine</h4>
       Shape Dynamics, Scattering, Texture, Dual Brush, Color Dynamics, Transfer, Brush Pose, Wet Edges, Build-up and Smoothing (including Pulled String), driven by pen pressure, tilt, rotation and direction. Brush presets, Define Brush from Selection, and deterministic, replayable strokes.
     </td>
     <td width="33%" valign="top">
-      <h4>ðŸ—ƒï¸ Layers, done properly</h4>
+      <h4>ðŸ—ƒï¸️ Layers, done properly</h4>
       Groups, clipping masks, pixel and vector masks, fill layers (solid, gradient and pattern), adjustment layers, live smart objects with smart filters and lossless transforms and warps, multi-layer selection with align, distribute and link, alpha channels and Quick Mask, 27 Photoshop blend modes plus six Paint.NET variants, opacity and fill, locks, colour labels, a layer kind filter, merge, flatten, rasterize, Layer via Copy/Cut, Paste Into.
     </td>
   </tr>
@@ -192,12 +192,12 @@ Every screenshot here is the real app at work on public-domain art, rendered off
       Real ICC colour management in pure Rust: embedded profiles, Assign and Convert to Profile with all four rendering intents and black point compensation, soft proofing (âŒ˜Y) and Gamut Warning (â‡§âŒ˜Y) on the GPU.
     </td>
     <td width="33%" valign="top">
-      <h4>ðŸ—‚ï¸ Formats</h4>
+      <h4>ðŸ—‚ï¸️ Formats</h4>
       PSD and PSB, layered TIFF (Photoshop's layer data in the TIFF, read and written in either byte order), <a href="docs/pdn.md">Paint.NET PDN3 (read, with editable layers and all 14 blend modes)</a>, <a href="docs/ora.md">OpenRaster (read and write, with layers, groups and blend modes, for Krita, MyPaint and GIMP)</a>, <a href="docs/xcf.md">GIMP XCF (read, with layers, groups, masks, blend modes, channels and the selection)</a>, <a href="docs/kra.md">Krita .kra (read, with paint layers, groups, blend modes and transparency masks)</a>, SVG (opens as shape layers, places as a vector Smart Object), plus flat PNG, JPEG, TIFF, WebP (lossy and lossless), GIF, BMP, TGA, ICO, QOI, PNM, OpenEXR, Radiance HDR and FITS (astronomy images: 8/16-bit and 32-bit float, gray or RGB, header kept), and the native <code>.pcraft</code> format. Flat formats retain the depths they support: PNG keeps 8/16-bit samples, TIFF keeps 8/16-bit and 32-bit float samples, and OpenEXR keeps half/float samples; JPEG, WebP and the other 8-bit formats reduce higher-depth samples with an export warning. See the <a href="crates/codecs/README.md#capability-matrix-default-build">codec capability matrix</a> for each format. HEIC photos from iPhone and Mac are read-only (included in official builds; optional <code>--features heif</code> for source builds). AVIF is write-only with the optional <code>avif</code> build feature; AVIF decoding and JPEG XL are unavailable. Affinity documents (<code>.af</code>, <code>.afdesign</code>, <code>.afphoto</code>, <code>.afpub</code>) open natively, read only, with artboards, layers, vectors, text, images and masks; effects, adjustments and other unsupported parts are listed in a warning, and Affinity export is unavailable.
     </td>
     <td width="33%" valign="top">
       <h4>ðŸª„ The everyday essentials</h4>
-      Auto Tone, Contrast and Color Â· Equalize Â· Image and Canvas Size Â· Crop and Trim Â· Reveal All Â· Edit â€º Fill and Stroke Â· Copy Merged Â· Paste in Place Â· guides, rulers, grid and snapping Â· Actions record and replay Â· a command palette (âŒ˜F).
+      Auto Tone, Contrast and Color · Equalize · Image and Canvas Size · Crop and Trim · Reveal All · Edit â€º Fill and Stroke · Copy Merged · Paste in Place · guides, rulers, grid and snapping · Actions record and replay · a command palette (âŒ˜F).
     </td>
   </tr>
 </table>
@@ -239,7 +239,7 @@ The desktop app also offers an authenticated, loopback-only control channel (`ph
 
 - **Engine first:** a pure-data document model and a command engine, with a thin egui UI on top. Layering is enforced at build time across 24 crates.
 - **Two compositors:** a CPU compositor serves as the reference oracle, and a wgpu compositor puts the canvas on the GPU. They are tested against each other.
-- **Copy-on-write tiles:** 256Â² sparse tiles make undo cheap and huge canvases light, and effect maps are cached per layer state.
+- **Copy-on-write tiles:** 256² sparse tiles make undo cheap and huge canvases light, and effect maps are cached per layer state.
 - **Runs in the browser:** the whole engine and UI compile to WebAssembly.
 - **Clean-room:** implemented from public specs and observed behaviour only. No proprietary code, shaders or assets.
 - **Tested:** more than 1,700 tests, including PSD round trips, synthetic generators, compositor oracles and multi-depth checks.

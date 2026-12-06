@@ -31,6 +31,7 @@ pub fn handles(id: &str) -> bool {
                     | "cascade"
                     | "floatInWindow"
                     | "floatAllInWindows"
+                    | "osWindows"
                     | "newWindowForDocument"
                     | "matchZoom"
                     | "matchLocation"
@@ -89,7 +90,7 @@ pub(super) fn is_enabled_with_engine(app: &PhotocraftApp, id: &str, engine_enabl
         "view.twoHundredPercent" | "view.printSize" | "view.fitLayersOnScreen" | "view.rotateView" | "view.resetView" => doc,
         "view.fitArtboardOnScreen" => app.session.active().is_some_and(|d| d.doc.has_artboards()),
         i if i.starts_with("window.arrange.") => match &i["window.arrange.".len()..] {
-            "consolidateAllToTabs" => true,
+            "consolidateAllToTabs" | "osWindows" => true,
             "floatInWindow" | "newWindowForDocument" => doc,
             "matchZoom" | "matchLocation" | "matchRotation" | "matchAll" => app.session.documents().len() > 1 || !app.ui.windows.is_empty(),
             _ => {
@@ -143,6 +144,9 @@ pub fn checked(app: &PhotocraftApp, id: &str) -> Option<bool> {
         } else {
             LANGUAGE.contains(&k).then(|| o.language_features == k)
         };
+    }
+    if id == "window.arrange.osWindows" {
+        return Some(app.session.prefs().workspace.floating_style == photocraft_engine::prefs::FloatingStyle::Os);
     }
     if let Some(k) = id.strip_prefix("window.arrange.")
         && LAYOUTS.contains(&k)
