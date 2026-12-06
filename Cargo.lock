@@ -7194,6 +7194,7 @@ dependencies = [
  "toml",
  "unicode-normalization",
  "web-time",
+ "winresource",
  "winsafe",
  "x11rb",
 ]
