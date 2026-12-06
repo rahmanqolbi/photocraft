@@ -1,32 +1,39 @@
 # PhotoSoft app icon
 
-A **"PS" monogram**: the initials of PhotoSoft as two clean strokes — P (stem +
-bowl) and S (a single curve with rounded terminals) — in Paper on a deep
-ink-navy field. No ornament, no extra marks: the letter pair is the whole logo,
-readable down to 16 px.
+A **"Ps" monogram**: the PhotoSoft initials set in Inter SemiBold — capital P
+paired with a lowercase s, tightly tracked — in warm Paper on a deep ink-navy
+field with a soft radial glow behind the letters. No ornament, no extra marks:
+the letter pair is the whole logo, readable down to 16 px.
+
+The capital/lowercase rhythm echoes the general app-icon grammar of two-letter
+monograms, but every execution choice is this fork's own: Inter glyphs (not a
+script/serif drawing), warm paper letters, and an ink field — deliberately not
+the navy-and-electric-blue pairing used by Adobe's Photoshop icon.
 
 ## Palette
 
 | Colour | Value | Used for |
 |---|---|---|
-| Ink navy (field) | gradient `#232f42` → `#0b111c` | the full-bleed rounded-square field |
-| Paper | `#f4efe6` | the letterforms |
+| Ink navy (field) | radial `#26334a` → `#141e2e` → `#090e17` | the full-bleed rounded-square field |
+| Paper (letters) | vertical gradient `#fffdf6` → `#e9e2d0` | the letterforms |
+| Glow / keyline | soft steel-blue glow, white 9% inner border | depth behind the letters |
 
 ## Geometry
 
-A 512-unit tile (`viewBox="0 0 512 512"`), rounded square with `rx=112`, no
-border. Both letters are single stroked paths (`stroke-width` 48, round join;
-the S uses round caps), optically centred as a pair on the tile. The macOS
-renders pad it onto Apple's 824/1024 icon grid; the Windows and Linux renders
-use the whole tile.
+A 512-unit tile (`viewBox="0 0 512 512"`), rounded square with `rx=112`, and a
+1.5-unit inner keyline. The letterforms are the Inter SemiBold glyph outlines
+for "P" and "s" (`assets/fonts/Inter-SemiBold.ttf`, SIL Open Font License),
+converted to paths, scaled to a 212-unit cap height, tracked −4.5%, and centred
+as a pair on the tile. The macOS renders pad it onto Apple's 824/1024 icon
+grid; the Windows and Linux renders use the whole tile.
 
 ## Provenance
 
-An original geometric vector construction made for this fork (hand-written SVG:
-two stroked paths over a gradient field, no third-party material, no traced
-artwork). It is not a derivative of any other product's logo — "PS" here is
-simply the PhotoSoft initials. Licensed like the rest of the project, MIT OR
-Apache-2.0. License: see `LICENSE.txt`.
+An original setting made for this fork: stock Inter SemiBold glyphs (kept in
+`assets/fonts/` under their OFL licence) converted to outlines and composed on
+the ink radial field above. No traced artwork and no other product's logo
+material. Licensed like the rest of the project, MIT OR Apache-2.0; the font's
+own licence is in `assets/fonts/`.
 
 The PhotoSoft master is `photosoft.svg`; `photocraft.svg` and
 `photocraft-small.svg` carry identical copies because those filenames are the

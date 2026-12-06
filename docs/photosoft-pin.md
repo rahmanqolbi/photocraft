@@ -12,7 +12,7 @@ plan in `plan/photosoft-plan.md`.
 - Fallback pin: `v0.24.0` (`f5957d6ba1d83a3e340bc9696df325e22876cf2d`)
 - rustc: 1.98.1 (2026-09-01)
 - Rebrand commit: this branch's `PhotoSoft: rebrand identity (pin v0.24.1)` commit
-- Icon master: `assets/app-icon/photosoft.svg` (PS monogram; derivatives regenerated)
+- Icon master: `assets/app-icon/photosoft.svg` ("Ps" monogram — Inter SemiBold glyph outlines, P + lowercase s, on an ink radial field; derivatives regenerated)
 - Features on `personal`: none yet (base created 2026-12-06)
 - Personal build tag: `photosoft-v0.24.1-ps.1` (first build from `personal`)
 - Notes: base rebuilt from the tag (no merge from `main`, no replayed patch);
