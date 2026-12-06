@@ -13,8 +13,16 @@ plan in `plan/photosoft-plan.md`.
 - rustc: 1.98.1 (2026-09-01)
 - Rebrand commit: this branch's `PhotoSoft: rebrand identity (pin v0.24.1)` commit
 - Icon master: `assets/app-icon/photosoft.svg` ("Ps" monogram — Inter SemiBold glyph outlines, P + lowercase s, on an ink radial field; derivatives regenerated)
-- Features on `personal`: none yet (base created 2026-12-06)
-- Personal build tag: `photosoft-v0.24.1-ps.1` (first build from `personal`)
+- Features on `personal`:
+  - Windows Common-Controls v6 manifest (app binary `3fb49bcc9`, ui-egui test/example
+    binaries `bd6375cae`) — without it the binaries die at load on Windows builds whose
+    System32 comctl32 is v5 (e.g. Insider 26300).
+  - Drag-copy the locked Background onto another document (`8156e546c` + arm/click fixes
+    `7f39f3b45`, `8b6830e2f`): press on Background pixels starts a copy candidate
+    (Copy cursor, source stays), release over another tab/tile/floating window copies
+    it there as an ordinary layer; release inside the source cancels.
+- Personal build tag: `photosoft-v0.24.1-ps.1` (first build from `personal`, baseline
+  without the drag-copy feature; rebuild as `-ps.2` when the next release build is cut)
 - Notes: base rebuilt from the tag (no merge from `main`, no replayed patch);
   pre-reset state archived as tags `archive/photosoft-main-20261118`,
   `archive/base-lama` and branch `archive/wip-20261206`, all pushed.
