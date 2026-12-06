@@ -7,6 +7,40 @@
 
 mod git_checkout;
 
+/// Application manifest requesting Common-Controls v6.
+///
+/// rfd's Windows file dialogs import `TaskDialog`/`TaskDialogIndirect` from
+/// `comctl32.dll`, which only the v6 SxS assembly exports. Without this
+/// dependency the loader binds System32's v5 comctl32 on Windows builds that
+/// ship v5 there (e.g. Insider 26300) and the exe dies at load with
+/// STATUS_ENTRYPOINT_NOT_FOUND. The `supportedOS` entries mirror the linker
+/// default manifest this replaces.
+const MANIFEST: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
+<dependency>
+<dependentAssembly>
+<assemblyIdentity type="win32" name="Microsoft.Windows.Common-Controls" version="6.0.0.0" processorArchitecture="*" publicKeyToken="6595b64144ccf1df" language="*"/>
+</dependentAssembly>
+</dependency>
+<trustInfo xmlns="urn:schemas-microsoft-com:asm.v3">
+<security>
+<requestedPrivileges>
+<requestedExecutionLevel level="asInvoker"/>
+</requestedPrivileges>
+</security>
+</trustInfo>
+<compatibility xmlns="urn:schemas-microsoft-com:compatibility.v1">
+<application>
+<supportedOS Id="{e2011457-1546-43c5-a5fe-008deee3d3f0}"/>
+<supportedOS Id="{35138b9a-5d96-4fbd-8e2d-a2440225f93a}"/>
+<supportedOS Id="{4a2f28e3-53b9-4441-ba9c-d69d4a4a6e38}"/>
+<supportedOS Id="{1f676c76-80e1-4239-95bb-83d0f6d0da78}"/>
+<supportedOS Id="{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}"/>
+</application>
+</compatibility>
+</assembly>
+"#;
+
 #[path = "src/build_channel.rs"]
 mod build_channel;
 
@@ -60,6 +94,7 @@ fn main() {
         println!("cargo:rustc-link-arg-bins=delayimp.lib");
     }
     let mut res = winresource::WindowsResource::new();
+    res.set_manifest(MANIFEST);
     res.set_icon(build_channel::windows_icon_path(nightly))
         .set("ProductName", if nightly { "PhotoSoft Nightly" } else { "PhotoSoft" })
         .set("FileDescription", if nightly { "PhotoSoft Nightly image editor" } else { "PhotoSoft image editor" })
