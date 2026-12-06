@@ -202,6 +202,14 @@ fn moving_type_guides(app: &PhotocraftApp) -> Option<PointTypeGuides> {
     point_type_guides(&st.doc, st.doc.layer(*id)?)
 }
 
+/// The Background under the press at `p`, when it is the topmost hit (locked layers
+/// included): such a press is a copy candidate for another document, not a marquee.
+fn background_at(app: &mut PhotocraftApp, p: [f64; 2]) -> Option<photocraft_doc::LayerId> {
+    let v = app.run("layer.pickAt", json!({"x": p[0], "y": p[1], "list": true, "select": false})).ok()?;
+    let id = photocraft_doc::LayerId(v["layers"].as_array()?.first()?.get("layer")?.as_u64()?);
+    app.session.active().is_some_and(|st| st.doc.is_background(id)).then_some(id)
+}
+
 /// The press: Auto-Select's pick, the refusals, then the kind of drag it starts.
 fn press_at(app: &mut PhotocraftApp, p: [f64; 2], mods: Mods, style: ConstrainStyle) -> (ToolAction, Option<Run>) {
     // The Cmd stand-in for a painting tool, or the Move tool itself.
@@ -212,9 +220,8 @@ fn press_at(app: &mut PhotocraftApp, p: [f64; 2], mods: Mods, style: ConstrainSt
     if standing_in && super::family(app.ui.tool) == super::Family::Selection && crate::move_lock::blocked(app, true) {
         return (ToolAction::Claimed, Some(Run::plain(Kind::Refused, p)));
     }
-    let marquee = |app: &mut PhotocraftApp, add: bool, auto: bool, clear: bool| {
-        // PLAN: assumed `move_box::begin(app, p, add, move_auto_select, clear_on_empty)` as today.
-        crate::move_box::begin(app, p, add, auto, clear);
+    let marquee = |app: &mut PhotocraftApp, add: bool, auto: bool, clear: bool, background: Option<photocraft_doc::LayerId>| {
+        crate::move_box::begin(app, p, add, auto, clear, background);
         (ToolAction::Claimed, Some(Run::plain(Kind::Marquee, p)))
     };
     let pixels_now = crate::move_ui::moves_selected_pixels_with(app, Tool::Move);
@@ -244,6 +251,10 @@ fn press_at(app: &mut PhotocraftApp, p: [f64; 2], mods: Mods, style: ConstrainSt
         if probe.as_ref().is_ok_and(|v| v["layer"].is_null()) {
             let empty = crate::move_box::empty_at(app, p);
             if empty || auto {
+                // A press whose topmost hit is the locked Background is a copy candidate for
+                // another document (Photoshop), not a marquee: it keeps the selection and
+                // carries the Background (`layer_transfer`).
+                let background = if empty { None } else { background_at(app, p) };
                 if !empty {
                     // Pressing locked selected pixels is a move-lock refusal; otherwise a
                     // locked-only hit can start a marquee (#4058).
@@ -251,18 +262,19 @@ fn press_at(app: &mut PhotocraftApp, p: [f64; 2], mods: Mods, style: ConstrainSt
                     if inside_selection(app, p) && crate::move_lock::blocked(app, standing_in) {
                         return (ToolAction::Claimed, Some(Run::plain(Kind::Refused, p)));
                     }
-                    // Shift preserves the base selection for its additive marquee.
-                    if !mods.shift {
+                    // Shift preserves the base selection for its additive marquee. A
+                    // Background candidate preserves it too.
+                    if !mods.shift && background.is_none() {
                         let _ = app.run("select.deselectLayers", json!({}));
                     }
                 }
-                return marquee(app, mods.shift, auto, auto && !empty);
+                return marquee(app, mods.shift, auto, auto && !empty, background);
             }
         } else {
+            let hit_id = probe.as_ref().ok().and_then(|v| v["layer"].as_u64()).map(photocraft_doc::LayerId);
             let locked_hit = !auto
-                && probe.as_ref().ok().and_then(|v| v["layer"].as_u64()).is_some_and(|id| {
+                && hit_id.is_some_and(|id| {
                     app.session.active().is_some_and(|st| {
-                        let id = photocraft_doc::LayerId(id);
                         let locks = photocraft_engine::layer_multi_cmds::move_locks(&st.doc, id);
                         locks.position || locks.all || st.doc.is_background(id)
                     })
@@ -279,7 +291,8 @@ fn press_at(app: &mut PhotocraftApp, p: [f64; 2], mods: Mods, style: ConstrainSt
             note_move_pick(app, active_before);
             crate::layer_reveal::file(app, revealed);
             if locked_hit {
-                return marquee(app, mods.shift, false, false);
+                let background = hit_id.filter(|id| app.session.active().is_some_and(|st| st.doc.is_background(*id)));
+                return marquee(app, mods.shift, false, false, background);
             }
         }
     }

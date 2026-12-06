@@ -103,15 +103,20 @@ fn layer_drag(app: &PhotocraftApp) -> Option<MoveLayerDrag> {
 }
 
 /// A Move-tool drag of whole layers (not a selection or a floating piece) under way: the document
-/// point it grabbed.
+/// point it grabbed. A drag that started on the locked Background (a `move_box` candidate) counts
+/// too: it cannot move in its own document, but it can become a transfer.
 fn move_drag(app: &PhotocraftApp, ctx: &egui::Context) -> Option<[f64; 2]> {
-    let d = layer_drag(app)?;
-    let st = app.session.active()?;
-    let canvas = CanvasHost::primary(app, app.session.active_index()?).canvas_id();
-    let plain = app.ui.transform.is_none()
-        && craft::ui::canvas_controls::reading::running(ctx, canvas).is_none()
-        && ((st.doc.selection.is_none() && st.floating.is_none()) || d.moves_selection);
-    plain.then_some(d.start)
+    if let Some(d) = layer_drag(app) {
+        let st = app.session.active()?;
+        let canvas = CanvasHost::primary(app, app.session.active_index()?).canvas_id();
+        let plain = app.ui.transform.is_none()
+            && craft::ui::canvas_controls::reading::running(ctx, canvas).is_none()
+            && ((st.doc.selection.is_none() && st.floating.is_none()) || d.moves_selection);
+        if plain {
+            return Some(d.start);
+        }
+    }
+    crate::move_box::background_grab(app).map(|(_, grab)| grab)
 }
 
 /// The pointer, while layers are dragged (or a Move drag could become a transfer): tabs only
@@ -129,6 +134,8 @@ pub fn pointer_if_armed(app: &PhotocraftApp, ctx: &egui::Context) -> Option<egui
 fn arm_move_transfer(app: &mut PhotocraftApp, ctx: &egui::Context, index: usize) -> bool {
     if transfer(app, ctx).is_none() {
         let Some(grab) = move_drag(app, ctx) else { return false };
+        // A Background candidate transfers the Background itself, whatever is active.
+        let background = crate::move_box::background_grab(app).map(|(id, _)| id);
         let Some(active) = app.session.active().and_then(|st| st.active_layer) else { return false };
         if app.session.active_index() == Some(index) {
             return false;
@@ -163,9 +170,15 @@ fn arm_move_transfer(app: &mut PhotocraftApp, ctx: &egui::Context, index: usize)
             st.floating = previous.map(|f| photocraft_engine::float_cmds::Floating { revision: st.revision, ..f });
         }
         let active = app.session.active().and_then(|st| st.active_layer).unwrap_or(active);
-        let layers = match app.session.active() {
-            Some(st) if st.is_layer_selected(active) => st.selected_layers().to_vec(),
-            _ => vec![active],
+        let layers = match background {
+            Some(id) => {
+                crate::move_box::cancel(app);
+                vec![id]
+            }
+            None => match app.session.active() {
+                Some(st) if st.is_layer_selected(active) => st.selected_layers().to_vec(),
+                _ => vec![active],
+            },
         };
         if !begin(app, ctx, layers, grab) {
             return false;
@@ -216,6 +229,63 @@ pub fn finish(app: &mut PhotocraftApp, ctx: &egui::Context) {
         drop(app, ctx, dest, at);
     }
     clear(ctx);
+}
+
+/// A floating document window's pass, before its canvas processes input: the pointer over this
+/// window's canvas while a drag (a whole-layer drag, or a Background copy candidate) is under
+/// way arms the transfer to this window's document, as [`over_tab`] does for a tab.
+pub(crate) fn prepare_floating(app: &mut PhotocraftApp, ctx: &egui::Context, window: u64, doc: usize) {
+    if transfer(app, ctx).is_some() {
+        return;
+    }
+    let Some(pos) = ctx.input(|i| i.pointer.latest_pos()) else { return };
+    let Some(space) = ToolHost::shown_space(ctx, CanvasHost { idx: doc, window: Some(window) }.canvas_id()) else { return };
+    if !space.view.rect.contains(pos) || app.session.active_index() == Some(doc) {
+        return;
+    }
+    if arm_move_transfer(app, ctx, doc) {
+        app.session.set_active(doc);
+        app.jobs.focus = None;
+    }
+}
+
+/// A floating document window's pass, after its canvas: a release over this window's canvas drops
+/// the transfer here, the cursor says Copy and the ghost follows while held over it, and a
+/// release anywhere else (the physical button, `Services::primary_down`) cancels it — the
+/// cross-viewport analogue of [`finish`], using this window's own view for the drop point.
+pub(crate) fn finish_floating(app: &mut PhotocraftApp, ctx: &egui::Context, window: u64, doc: usize) {
+    let Some(t) = transfer(app, ctx) else { return };
+    let src = app.session.documents().iter().position(|d| d.doc.id == t.source);
+    let (pos, released, down) = ctx.input(|i| (i.pointer.latest_pos(), i.pointer.any_released(), i.pointer.primary_down()));
+    let space = ToolHost::shown_space(ctx, CanvasHost { idx: doc, window: Some(window) }.canvas_id());
+    let over = space.as_ref().zip(pos).filter(|(s, p)| s.view.rect.contains(*p));
+    if released {
+        if src != Some(doc)
+            && let Some((s, p)) = over
+        {
+            let at = s.view.to_doc(p);
+            drop(app, ctx, doc, Some([at.x, at.y]));
+        }
+        clear(ctx);
+        return;
+    }
+    let global_down = app.services.primary_down.as_ref().map(|f| f()).unwrap_or(down);
+    if !global_down {
+        clear(ctx);
+        crate::move_box::cancel(app);
+        return;
+    }
+    if let Some((_, p)) = over
+        && src != Some(doc)
+    {
+        if t.grab.is_some() {
+            ghost(ctx, p, &t.label);
+        }
+        ctx.set_cursor_icon(egui::CursorIcon::Copy);
+    }
+    // No frame of this window may come while the pointer is over another window or the desktop:
+    // poll again soon so the hover, the ghost and an outside release are still seen.
+    ctx.request_repaint_after(std::time::Duration::from_millis(50));
 }
 
 /// Run before canvases process release: a tiled destination must take over the

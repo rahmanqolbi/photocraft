@@ -349,6 +349,51 @@ fn a_move_tool_drag_onto_a_tab_copies_the_layer_under_the_pointer_and_leaves_the
     assert_eq!(h.state().session.documents()[0].history.entries().len(), steps, "no Move step in the source");
 }
 
+/// A drag starting on the locked Background (away from the "paint" square) onto another
+/// document's tab copies the Background there as an ordinary unlocked layer; the source
+/// document and its history are untouched.
+#[test]
+fn background_dragged_onto_a_tab_copies_it_as_an_ordinary_layer() {
+    let (mut h, paint) = harness();
+    h.state_mut().ui.tool = Tool::Move;
+    h.state_mut().ui.tool_options.move_auto_select = true;
+    h.run_steps(2);
+    let before = h.state().session.documents()[0].doc.clone();
+    let history = h.state().session.documents()[0].history.entries().len();
+    let grab = to_screen(&active_view(h.state()), 30.0, 22.0);
+    let over_tab = tab(&h, "dest-doc");
+    let drop = h.state().last_canvas_rect.center();
+    drag_along(&mut h, &[grab, over_tab, drop], Modifiers::NONE);
+    let (_, r) = copy(&h);
+    assert_eq!(r.size(), vec2(40.0, 30.0), "the whole 40x30 Background was copied");
+    let st = h.state().session.active().unwrap();
+    let copied = st.active_layer.expect("the copy is active in the destination");
+    assert!(!st.doc.is_background(copied), "the copy is an ordinary layer");
+    assert!(!photocraft_engine::layer_multi_cmds::move_locks(&st.doc, copied).position, "the copy is not position-locked");
+    assert_eq!(st.doc.layers.len(), 2);
+    assert_eq!(*h.state().session.documents()[0].doc, *before, "the source document did not change");
+    assert_eq!(h.state().session.documents()[0].history.entries().len(), history, "no source history step");
+    assert_eq!(source_square(&h, paint), photocraft_geom::Rect::new(4, 6, 14, 16));
+}
+
+/// The same between tiled canvases: a Background press arms the transfer on release over the
+/// other tile and copies there.
+#[test]
+fn background_dragged_between_tiled_canvases_copies_it() {
+    let (mut h, paint) = harness();
+    h.state_mut().ui.tool = Tool::Move;
+    h.state_mut().ui.tool_options.move_auto_select = true;
+    let cells = tile(&mut h);
+    let before = h.state().session.documents()[0].doc.clone();
+    let grab = to_screen(&view_of(h.state(), 0, cells[0].1.shrink(1.0)), 30.0, 22.0);
+    let drop = cells[1].1.center();
+    drag_along(&mut h, &[grab, drop], Modifiers::NONE);
+    let (_, r) = copy(&h);
+    assert_eq!(r.size(), vec2(40.0, 30.0));
+    assert_eq!(*h.state().session.documents()[0].doc, *before);
+    assert_eq!(source_square(&h, paint), photocraft_geom::Rect::new(4, 6, 14, 16));
+}
+
 #[test]
 fn dropping_back_on_the_source_copies_nothing() {
     let (mut h, _) = harness();

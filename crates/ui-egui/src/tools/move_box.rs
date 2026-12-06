@@ -3,7 +3,12 @@
 //! outside the canvas) draws a box instead of moving anything. Releasing selects every layer whose
 //! content touches the box (`layer.selectInRect`; Auto-Select: Group selects their outermost
 //! groups), ⇧ adds them to the layers already selected. A click there selects nothing.
+//!
+//! A press that starts on the locked Background carries it instead of drawing the box: the
+//! Background cannot move inside its own document, but dragging it onto another document copies
+//! it there, as in Photoshop (`layer_transfer`). Releasing inside its own document cancels.
 
+use photocraft_doc::LayerId;
 use serde_json::json;
 
 use craft::behavior::kurbo::{Point, Rect};
@@ -25,14 +30,25 @@ pub(crate) struct LayerBox {
     move_auto_select: bool,
     /// An empty plain marquee from a locked-only hit clears the selection.
     clear_on_empty: bool,
+    /// The Background the press started on, when it did: it cannot move, but a drag
+    /// onto another document copies it there (`layer_transfer`). A release inside
+    /// its own document cancels silently (no marquee selection).
+    background: Option<LayerId>,
 }
 
 /// Start the marquee at `p` after an empty or locked-only hit. With `move_auto_select`, the
 /// real Move tool skips effective Position as well as All locks. Set `clear_on_empty` for its
 /// locked-only press so an empty replacement marquee clears the selection.
 /// Temporary Move keeps ordinary lock filtering.
-pub(crate) fn begin(app: &mut PhotocraftApp, p: [f64; 2], add: bool, move_auto_select: bool, clear_on_empty: bool) {
-    app.layer_box = Some(LayerBox { start: p, end: p, add, move_auto_select, clear_on_empty });
+pub(crate) fn begin(app: &mut PhotocraftApp, p: [f64; 2], add: bool, move_auto_select: bool, clear_on_empty: bool, background: Option<LayerId>) {
+    app.layer_box = Some(LayerBox { start: p, end: p, add, move_auto_select, clear_on_empty, background });
+}
+
+/// The Background a drag is carrying and the document point it was grabbed at, when it carries
+/// one: the drag can become a copy into another document (`layer_transfer`).
+pub(crate) fn background_grab(app: &PhotocraftApp) -> Option<(LayerId, [f64; 2])> {
+    let b = app.layer_box?;
+    Some((b.background?, b.start))
 }
 
 /// No visible layer has pixels at document point `p` (locked ones included).
@@ -52,6 +68,11 @@ pub(crate) fn drag_to(app: &mut PhotocraftApp, p: [f64; 2]) -> bool {
 /// marquee was running.
 pub(crate) fn release(app: &mut PhotocraftApp, p: [f64; 2]) -> bool {
     let Some(b) = app.layer_box.take() else { return false };
+    if b.background.is_some() {
+        // Released inside its own document (a transfer to another document consumes the
+        // drag before this): the locked Background stays put and nothing is selected.
+        return true;
+    }
     let b = LayerBox { end: p, ..b };
     let (w, h) = (b.end[0] - b.start[0], b.end[1] - b.start[1]);
     if w == 0.0 && h == 0.0 && !b.add {
@@ -91,6 +112,9 @@ pub(crate) fn cancel(app: &mut PhotocraftApp) {
 /// (Show Transformation Values hides it, as it hides the drag readout).
 pub(crate) fn readout(app: &PhotocraftApp, cx: &mut ToolContext<'_>) {
     let Some(b) = app.layer_box else { return };
+    if b.background.is_some() {
+        return;
+    }
     let rect = Rect::from_points(Point::new(b.start[0], b.start[1]), Point::new(b.end[0], b.end[1]));
     let (words, units) = (cx.words::<SelectWords>(), cx.units());
     cx.readout(vec![(words.width.clone(), units.pixels(rect.width())), (words.height.clone(), units.pixels(rect.height()))]);
@@ -99,6 +123,14 @@ pub(crate) fn readout(app: &PhotocraftApp, cx: &mut ToolContext<'_>) {
 /// The marquee being dragged, over the canvas `canvas`.
 pub(crate) fn show(app: &PhotocraftApp, ui: &mut egui::Ui, canvas: egui::Rect) {
     let Some(b) = app.layer_box else { return };
+    if b.background.is_some() {
+        // No marquee: the locked Background cannot move here, the drag is a copy
+        // candidate for another document — say so with the cursor, as Photoshop does.
+        if b.start != b.end {
+            ui.ctx().set_cursor_icon(egui::CursorIcon::Copy);
+        }
+        return;
+    }
     let rect = Rect::from_points(Point::new(b.start[0], b.start[1]), Point::new(b.end[0], b.end[1]));
     Marquee::rect(tl!("Layer marquee"), rect).show_at(ui, canvas);
 }
@@ -196,24 +228,35 @@ mod tests {
         assert_eq!(st.doc.layer(off).unwrap().surface().unwrap().content_bounds().x0, -20, "nothing moved");
     }
 
-    /// #4058: a drag that starts on the locked Background draws the layer marquee. It does not
-    /// open the move-lock dialog, and releasing selects the unlocked layer the box touches.
+    /// A press on the locked Background starts a copy candidate for another document
+    /// (`layer_transfer`), as in Photoshop: inside its own document the drag changes
+    /// nothing — no marquee selection, no deselect, no lock dialog, no history step.
     #[test]
-    fn a_drag_on_the_locked_background_selects_instead_of_erroring() {
+    fn a_drag_on_the_locked_background_is_a_copy_candidate_not_a_marquee() {
         let mut app = PhotocraftApp::new(photocraft_engine::Session::new(), crate::Services::default());
         app.run("file.new", json!({"width": 80, "height": 60})).unwrap();
         app.sync_views();
+        let background = app.session.active().unwrap().active_layer.unwrap();
+        assert!(app.session.active().unwrap().doc.is_background(background));
         app.run("layer.new.layer", json!({})).unwrap();
         app.run("select.rect", json!({"x": 40, "y": 8, "width": 16, "height": 16})).unwrap();
         app.run("edit.fill", json!({"color": "#ff0000"})).unwrap();
         app.run("select.deselect", json!({})).unwrap();
         let paint = app.session.active().unwrap().active_layer.unwrap();
+        let revision = app.session.active().unwrap().revision;
         app.ui.tool = Tool::Move;
         app.ui.tool_options.move_auto_select = true;
-        drag(&mut app, [8.0, 8.0], [50.0, 20.0], egui::Modifiers::NONE);
+        tool_event(&mut app, ToolEvent::Down { x: 8.0, y: 8.0, pressure: 1.0 }, egui::Modifiers::NONE);
+        assert_eq!(super::background_grab(&app), Some((background, [8.0, 8.0])), "the press carries the Background");
+        assert_eq!(app.session.active().unwrap().selected_layers(), vec![paint], "the press did not deselect");
+        tool_event(&mut app, ToolEvent::Move { x: 50.0, y: 20.0, pressure: 1.0 }, egui::Modifiers::NONE);
+        assert_eq!(super::background_grab(&app), Some((background, [8.0, 8.0])));
+        tool_event(&mut app, ToolEvent::Up { x: 50.0, y: 20.0 }, egui::Modifiers::NONE);
         assert!(!app.dialog_open(), "no lock dialog");
         assert!(app.layer_box.is_none());
-        assert_eq!(app.session.active().unwrap().selected_layers(), vec![paint]);
+        let st = app.session.active().unwrap();
+        assert_eq!(st.selected_layers(), vec![paint], "releasing inside its own document selects nothing new");
+        assert_eq!(st.revision, revision, "nothing was edited");
     }
 }
 

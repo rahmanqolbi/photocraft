@@ -572,11 +572,15 @@ pub(super) fn document_window_canvas(app: &mut PhotocraftApp, ui: &mut egui::Ui,
             focused = true;
         }
         let document = app.session.documents().get(doc).map(|state| state.doc.id);
+        // A layer drag crossing into this window becomes a transfer here, before this
+        // canvas can commit it as its own (the floating analogue of `document_area`).
+        crate::layer_transfer::prepare_floating(app, ui.ctx(), window, doc);
         let (after, canvas) = if scoped && let Some(document) = document {
             super::sampling::in_floating_document(app, document, f64::from(view.zoom), |app| canvas_view(app, ui, host, rect, view, focused))
         } else {
             canvas_view(app, ui, host, rect, view, focused)
         };
+        crate::layer_transfer::finish_floating(app, ui.ctx(), window, doc);
         let press = match canvas.press.phase {
             craft::behavior::PressPhase::Down { start, .. } | craft::behavior::PressPhase::Release { start, click: true, .. }
                 if start.button == craft::behavior::PointerButton::Primary =>
