@@ -21,6 +21,13 @@ plan in `plan/photosoft-plan.md`.
     `7f39f3b45`, `8b6830e2f`): press on Background pixels starts a copy candidate
     (Copy cursor, source stays), release over another tab/tile/floating window copies
     it there as an ordinary layer; release inside the source cancels.
+  - Upstream PRs merged ahead of upstream: #10636 (Windows OpenGL adapter selection +
+    GL compositor builds, merge `90f12f3f4`) and #13479 (recovery choice keeps the
+    chosen backend; failed save leaves nothing behind, `4b678465e`), with the recovery
+    test adapted to this pin's `SettingsStore` API and Common-Controls manifests
+    embedded for the gpu/io test binaries (`ed3d7a84d`, lock `f39156a79`). Verified:
+    cargo check gpu+ui-egui, gpu lib 74 passed, gpu_status 17 passed, io
+    `unsupported_renderer_converts_on_cpu` passed.
 - Personal build tag: `photosoft-v0.24.1-ps.1` (first build from `personal`, baseline
   without the drag-copy feature; rebuild as `-ps.2` when the next release build is cut)
 - Notes: base rebuilt from the tag (no merge from `main`, no replayed patch);
