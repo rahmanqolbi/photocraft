@@ -92,6 +92,13 @@ baselines unless a change moves a number you actually track. Do not edit them to
 Keep green: `cargo test -p <crate>`, `cargo clippy --workspace --all-targets -- -D warnings`,
 `cargo xtask layers`.
 
+Build hygiene on this machine: run Cargo through `cargo gc` (`cargo gc build`,
+`cargo gc test`, `cargo gc clippy`, …; installed 2026-12-07). It collects artifacts the
+current lockfile/toolchain can no longer use after each command, keeping the fork-cargo
+target dirs near clean-build size instead of growing per commit. It complements, and does
+not replace, the fork cargo's own shared-deps GC (`~/.cargo/config.toml` `[build.gc]`,
+weekly). Do not point it at `shared-deps` manually.
+
 ## 6. Before you finish
 
 ```sh
