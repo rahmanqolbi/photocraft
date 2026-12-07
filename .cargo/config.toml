@@ -1,3 +1,10 @@
+[gc]
+# cargo-gc (see AGENTS.md): keep only the last 3 build generations per profile and
+# cap each profile directory at 12G, so per-project targets stay bounded on this
+# machine's nearly-full drives. Env `CARGO_GC_KEEP`/`CARGO_GC_MAX_SIZE` override.
+keep = 3
+max-size = "12G"
+
 [alias]
 xtask = "run -p xtask --"
 # Archive and doctest jobs do not need the framework's lockfile and translation checks.
