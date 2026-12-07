@@ -502,10 +502,11 @@ mod tests {
     /// the GPU mode the failed save never stored.
     #[test]
     fn failed_retry_save_restores_the_previous_preferences() {
-        let services = crate::Services { save_prefs: Some(Box::new(|_| Err("disk full".into()))), ..Default::default() };
-        let mut app = PhotocraftApp::new(photocraft_engine::Session::new(), services);
+        let files = std::sync::Arc::new(craft::settings::testing::MemoryFiles::new());
+        let mut app = launch(&files);
         app.run("prefs.set", json!({"values": {"performance.useGpu": false}})).unwrap();
         let before = app.session.prefs().performance.clone();
+        files.fail_writes(true);
         queue_fallback_notice(&mut app, "GPU fault");
         assert!(choose_recovery(&mut app, true).is_err());
         assert_eq!(app.session.prefs().performance.use_gpu, before.use_gpu, "the failed retry left its GPU mode behind");

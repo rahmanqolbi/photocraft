@@ -81,3 +81,8 @@ proptest = { workspace = true }
 # Lossless JPEG XL encoder for the JPEG XL DNG preview test (tests only), as in photocraft-raw.
 zune-jpegxl = { version = "=0.5.2", default-features = false, features = ["std"] }
 zune-core = { workspace = true }
+
+# Embeds the Common-Controls v6 manifest into this package's Windows test binaries
+# (`build.rs`); harmless for the library itself.
+[target.'cfg(target_os = "windows")'.build-dependencies]
+winresource = "0.1"

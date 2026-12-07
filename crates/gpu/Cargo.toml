@@ -42,3 +42,8 @@ pollster = "1"
 photocraft-vector = { workspace = true }
 # A document-tagged CMYK profile in the tile conversion test.
 craft-cms = { workspace = true }
+
+# Embeds the Common-Controls v6 manifest into this package's Windows test binaries
+# (`build.rs`); harmless for the library itself.
+[target.'cfg(target_os = "windows")'.build-dependencies]
+winresource = "0.1"
