@@ -6964,6 +6964,7 @@ dependencies = [
  "rayon",
  "thiserror 2.0.21",
  "wgpu",
+ "winresource",
 ]
 
 [[package]]
@@ -7010,6 +7011,7 @@ dependencies = [
  "serde_json",
  "thiserror 2.0.21",
  "ttf-parser",
+ "winresource",
  "zune-core",
  "zune-jpegxl",
 ]
